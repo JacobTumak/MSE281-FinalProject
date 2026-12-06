@@ -10,6 +10,8 @@ function H = evalFRF(num, den, w)
 %
 %   Check:   checks/check_evalFRF.m
 
-% TODO(team): delete the next line and evaluate H(j*w).
-notImplemented(mfilename);
+% H(jw) = num(jw) / den(jw), evaluated at each frequency in w [rad/s]
+s = 1j * w;
+H = polyval(num, s) ./ polyval(den, s);
+
 end
