@@ -1,0 +1,92 @@
+# ===========================================================
+# MATLAB
+# ===========================================================
+
+# Autosave and backup files
+*.asv
+*.m~
+*.autosave
+*.slx.r*
+*.mdl.r*
+
+# Compiled MEX binaries (rebuild per platform instead of sharing)
+*.mexa64
+*.mexmaci64
+*.mexmaca64
+*.mexw32
+*.mexw64
+
+# Packaged / compiled outputs
+*.mlappinstall
+*.mltbx
+helpsearch*/
+
+# Simulink cache and generated code
+slprj/
+sccprj/
+codegen/
+*.slxc
+*.slxp
+
+# Simulink autosave and lock files
+*.slx.autosave
+*.mdl.autosave
+*.lck
+
+# MATLAB Drive / session leftovers
+*.mat.bak
+octave-workspace
+
+# Large generated data and figures — remove these lines if the
+# team wants to share specific results; use `git add -f` for one-offs
+# *.mat
+# *.fig
+
+# ===========================================================
+# macOS
+# ===========================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+.VolumeIcon.icns
+.DocumentRevisions-V100
+Icon?
+
+# ===========================================================
+# Windows
+# ===========================================================
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+
+# ===========================================================
+# Office lock / temp files (reports, shared docs)
+# ===========================================================
+~$*
+.~lock.*#
+
+# ===========================================================
+# Editors / IDEs
+# ===========================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ===========================================================
+# Personal / local-only
+# ===========================================================
+*.log
+scratch/
+local/
