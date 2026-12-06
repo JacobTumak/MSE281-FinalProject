@@ -1,0 +1,58 @@
+# Asks Claude for a once-over review when a pull request is opened.
+#
+# SETUP (once, by a repo admin): add ONE of these repository secrets under
+#   Settings -> Secrets and variables -> Actions -> New repository secret
+#   - ANTHROPIC_API_KEY        an API key from console.anthropic.com (pay per use), or
+#   - CLAUDE_CODE_OAUTH_TOKEN  from running `claude setup-token` (uses a Claude subscription)
+# and install the Claude GitHub App on the repo: https://github.com/apps/claude
+# Without a secret this workflow skips itself, so it never blocks a PR.
+name: Claude review
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, reopened]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - name: No Claude secret configured; skipping review
+        if: env.HAS_KEY != 'true'
+        run: echo "Add ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN to enable Claude reviews."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        if: env.HAS_KEY == 'true'
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            You are reviewing a pull request in a student MATLAB project (MSE 281, OSCAR
+            digital twin). Read CLAUDE.md and docs/design.md first. Then give a short,
+            friendly once-over of this PR. Focus on, in order:
+            1. Physics/math correctness in math/*.m: compare against the equations in each
+               function's header and in Context/Project Outline.pdf. Check signs, units
+               (SI inside the code), state ordering and column-vector outputs.
+            2. Anything that would make a check in checks/ fail or the GUI crash.
+            3. Fake or placeholder data (made-up curves, hard-coded results) - must not exist.
+            4. Whether docs/demo-notes.md should gain a talking point from this change.
+            Keep it under ~300 words. Do not rewrite their code for them; point to the
+            line and explain the issue so the author can fix and understand it.
+            Post the review with `gh pr comment`.
+          claude_args: |
+            --allowedTools "Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"

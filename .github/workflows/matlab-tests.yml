@@ -1,0 +1,45 @@
+# Runs the math checks and a GUI smoke test in real MATLAB on every pull request.
+# Free for public repositories (MathWorks GitHub Actions).
+#
+# Result meanings in the test report:
+#   passed     - the function is implemented and matches the hand calculation
+#   incomplete - the function is still a stub (not a failure)
+#   failed     - the function gives a wrong answer, or the GUI crashed
+name: MATLAB tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # A virtual display so the GUI smoke test can create figures.
+      - name: Start virtual display
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+          Xvfb :99 -screen 0 1600x950x24 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
+      - uses: matlab-actions/setup-matlab@v2
+        with:
+          release: latest
+          cache: true
+
+      - uses: matlab-actions/run-tests@v2
+        with:
+          source-folder: math; framework; checks
+          select-by-folder: tests
+          test-results-junit: test-results/results.xml
+
+      - name: Summary of math status
+        if: always()
+        uses: matlab-actions/run-command@v2
+        with:
+          command: runChecks
