@@ -1,0 +1,12 @@
+# Lab 1, run D1 - PEAKS ONLY, transcribed by hand from Table 6 of our Lab 1 report
+# OSCAR V2, motor/cable DISENGAGED, medium springs, 1.2 kg added mass (m = 1.2816 kg total)
+# Release from 40.9 mm at rest. Experiment date 2026-10-02, Friday Group 8.
+# Replace with the full recorded CSV when available (this is 7 points, not the full trace).
+t [s], x [mm]
+4.898, 40.938
+5.037, -36.952
+5.176, 23.438
+5.310, -16.696
+5.441, 11.242
+5.578, -5.362
+5.688, 0.184

@@ -1,0 +1,8 @@
+# Lab 1, run D2 - PEAKS ONLY, transcribed by hand from Table 7 of our Lab 1 report
+# OSCAR V2, motor/cable DISENGAGED, medium springs, 1.2 kg added mass
+# Release from 21.8 mm at rest. Smaller release -> higher apparent damping (friction).
+t [s], x [mm]
+3.210, 21.795
+3.336, -12.861
+3.473, 7.244
+3.590, -1.395
