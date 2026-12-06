@@ -22,6 +22,19 @@ function ds = cartDisengagedDeriv(t, s, p, F)
 %
 %   Check:   checks/check_cartDisengagedDeriv.m
 
-% TODO(team): delete the next line and write the state equations.
-notImplemented(mfilename);
+x = s(1);     % displacement [m]
+v = s(2);     % velocity     [m/s]
+
+% Friction force (opposes motion). Zero unless friction is switched on.
+Ff = 0;
+if p.frictionOn
+    Ff = frictionForce(v, p);
+end
+
+% Newton's 2nd law from the FBD, solved for acceleration:
+%   m*x'' = F(t) - c0*x' - k0*x - Ff
+a = (F(t) - p.c0*v - p.k0*x - Ff) / p.m;
+
+% First state equation: x1' = x2.  Second: x2' = a.
+ds = [v; a];
 end
