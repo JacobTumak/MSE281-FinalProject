@@ -41,18 +41,37 @@ jobs:
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
+            TAG: @${{ (github.event.pull_request.user.type == 'Bot' || contains(github.event.pull_request.user.login, 'claude')) && 'jacobtumak' || github.event.pull_request.user.login }}
 
             You are reviewing a pull request in a student MATLAB project (MSE 281, OSCAR
-            digital twin). Read CLAUDE.md and docs/design.md first. Then give a short,
-            friendly once-over of this PR. Focus on, in order:
+            digital twin). Read CLAUDE.md and docs/design.md first. Look at:
             1. Physics/math correctness in math/*.m: compare against the equations in each
                function's header and in Context/Project Outline.pdf. Check signs, units
                (SI inside the code), state ordering and column-vector outputs.
             2. Anything that would make a check in checks/ fail or the GUI crash.
             3. Fake or placeholder data (made-up curves, hard-coded results) - must not exist.
             4. Whether docs/demo-notes.md should gain a talking point from this change.
-            Keep it under ~300 words. Do not rewrite their code for them; point to the
-            line and explain the issue so the author can fix and understand it.
+            5. Whether the team follows CLAUDE.md (e.g. math/ written by Claude without
+               the person asking).
+
+            WRITE ONLY WHAT THE TEAM SHOULD ACT ON. Do not mention anything that is
+            correct, matches, or is fine: no "the signs are right", no "looks good",
+            no summary of what the PR does. Keep problems to fix, things to verify or
+            confirm, and suggestions worth doing.
+
+            Format the comment exactly like this:
+            - First line, in bold, one of:
+                **Good to go: no changes needed.**
+                **Needs changes before merging.**   (something is wrong or would break)
+                **Good to go after a quick check.** (only things to verify/confirm or optional suggestions)
+            - If there are items: a numbered list, one item each. Say what to do, point
+              to the file and line, and explain why in a sentence or two, so the author
+              can fix it and understand it. Do not rewrite their code for them.
+            - Last line: the TAG above, on its own (e.g. "@name").
+            Keep it under ~250 words. Do NOT add any footer, signature or
+            "Generated with Claude Code" line: the comment already comes from the
+            Claude account.
+
             Post the review with `gh pr comment`.
           claude_args: |
             --allowedTools "Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"
