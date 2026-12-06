@@ -25,44 +25,76 @@ function out = logDecrement(t, x)
 %   Check:   checks/check_logDecrement.m
 
 t = t(:);  x = x(:);
+% Method: peak-to-peak heights of half-swings, the same method as our
+% Lab 1 report (Experiment C worked example). A top-to-bottom height does
+% not depend on where "zero" is, so the cart stopping a few mm off zero
+% (dry friction) does not affect it.
 
-% Default "not identifiable" result, filled in below if there are peaks.
+% Default "not identifiable" result, filled in below if there are swings.
 out = struct('Td', NaN, 'wd', NaN, 'delta', NaN, 'zeta', NaN, 'wn', NaN, ...
              'peakTimes', [], 'peakValues', [], 'valid', false, 'note', '');
-
-% 1) Measure about the final resting position. Real OSCAR stops a few mm
-%    off zero because of dry friction, so use the mean of the last 5% of
-%    the record as the "zero".
-nEnd = max(1, round(0.05*numel(x)));
-xr   = x - mean(x(end-nEnd+1:end));
-
-% 2) Find positive peaks: a sample bigger than both neighbours.
-iPk = find(xr(2:end-1) > xr(1:end-2) & xr(2:end-1) >= xr(3:end) & xr(2:end-1) > 0) + 1;
-
-% Only keep clearly visible peaks (bigger than 5% of the largest one).
-if ~isempty(iPk)
-    iPk = iPk(xr(iPk) > 0.05*max(xr(iPk)));
-end
-
-if numel(iPk) < 2
-    out.note = 'Fewer than two clear positive peaks: the response does not oscillate enough, so zeta and wn are not reliably identifiable.';
+N = numel(x);
+if N < 3
+    out.note = 'Too few points to find swings: not reliably identifiable.';
     return
 end
 
-tp = t(iPk);  xp = xr(iPk);
-n  = numel(xp) - 1;              % number of full cycles between first and last peak
+% 1) Find the turning points (tops and bottoms) of the motion.
+%    A top is higher than the point before and after it; a bottom is lower.
+k     = (2:N-1)';
+isTop = x(k) >= x(k-1) & x(k) > x(k+1);
+isBot = x(k) <= x(k-1) & x(k) < x(k+1);
+iExt  = k(isTop | isBot);
+% The release point is the first turning point (the cart starts at rest
+% at its largest displacement), so count the first sample too.
+if x(1) ~= x(2)
+    iExt = [1; iExt];
+end
 
-% 3) Damped period and damped frequency from the peak spacing.
-out.Td = (tp(end) - tp(1)) / n;  % mean time between successive peaks
+% 2) Half-swing heights: H(i) = |x(next turning point) - x(this one)|.
+%    Stop at the first tiny swing (under 5% of the first): those are
+%    dominated by friction, noise and the final resting offset.
+H = abs(diff(x(iExt)));
+if ~isempty(H)
+    nKeep = find(H < 0.05*H(1), 1) - 1;
+    if ~isempty(nKeep)
+        H = H(1:nKeep);
+    end
+end
+nH = numel(H);
+if nH < 2
+    out.note = 'Fewer than two half-swings: the response does not oscillate enough, so zeta and wn are not reliably identifiable.';
+    return
+end
+iUsed = iExt(1:nH+1);                 % turning points that the heights use
+tUsed = t(iUsed);
+
+% 3) Log decrement.
+%    H(i) and H(i+2) are one full cycle apart, so each one-cycle estimate is
+%    ln(H(i)/H(i+2)); average them. With only two half-swings, use the
+%    half-cycle estimate 2*ln(H(1)/H(2)) instead (less reliable).
+if nH >= 3
+    out.delta = mean(log(H(1:end-2) ./ H(3:end)));
+    out.note  = sprintf('Peak-to-peak half-swings: %d heights, average of %d one-cycle estimates.', nH, nH-2);
+else
+    out.delta = 2*log(H(1) / H(2));
+    out.note  = 'Only two half-swings: half-cycle estimate 2*ln(H1/H2), less reliable.';
+end
+out.note = [out.note ' With dry friction, delta changes with amplitude, so this is an average.'];
+
+% 4) Damped period = 2 x average half-swing time. Like the Lab 1 report,
+%    leave out the release half-swing when there are others to use.
+hs = diff(tUsed);
+if numel(hs) >= 2
+    hs = hs(2:end);
+end
+out.Td = 2*mean(hs);
 out.wd = 2*pi / out.Td;
 
-% 4) Log decrement over n cycles, then zeta and wn.
-out.delta = (1/n) * log(xp(1) / xp(end));
-out.zeta  = out.delta / sqrt(4*pi^2 + out.delta^2);
-out.wn    = out.wd / sqrt(1 - out.zeta^2);
+% 5) Damping ratio and undamped natural frequency.
+out.zeta = out.delta / sqrt(4*pi^2 + out.delta^2);
+out.wn   = out.wd / sqrt(1 - out.zeta^2);
 
-out.peakTimes  = tp;
-out.peakValues = xp;
+out.peakTimes  = tUsed;
+out.peakValues = x(iUsed);
 out.valid = true;
-out.note  = sprintf('Used %d peaks measured about the final value. With dry friction, delta changes with amplitude, so this is an average over these peaks.', numel(xp));
-end

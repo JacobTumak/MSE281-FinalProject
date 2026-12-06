@@ -36,9 +36,13 @@ The outline (§10.5) says the demo must: run each subsystem, show the complete t
   model would give the same ζ. *(Lab 1 report)*
 - The cart came to rest anywhere from −2.8 mm to +10.4 mm instead of 0. That also points
   to dry friction: a viscous model always returns to zero. *(Lab 1 report)*
-- The transcribed D1 peaks (`data/lab1_D1_peaks.csv`) give ζ ≈ 0.117, ωₙ ≈ 23.9 when
-  run through a reference log decrement. That's close to the report, and the small
-  difference comes from which peaks are used.
+- `logDecrement` uses the same method as our Lab 1 report: peak-to-peak heights of
+  half-swings, so the resting offset cancels. On the transcribed peaks it reproduces the
+  report exactly: D1 δ = 0.772, ζ = 0.122, T_d = 0.271 s; D2 δ = 1.09, ζ = 0.171 (D2 has
+  only two half-swings, so it is a less reliable half-cycle estimate). *(`data/lab1_D*_peaks.csv`)*
+- Overlay of D1/D2 peaks on the simulated free response (ζ = 0.122, friction OFF): the
+  period matches; D1's real swings are bigger early and the cart stops dead near 0.8 s;
+  D2 decays faster than the model. One viscous ζ cannot fit both, which points to dry friction.
 
 ### Lab 2 (engaged)
 - Physical step: friction stopped the cart before it completed one oscillation, so PO
