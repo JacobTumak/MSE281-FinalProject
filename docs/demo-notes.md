@@ -58,9 +58,11 @@ The outline (§10.5) says the demo must: run each subsystem, show the complete t
 ### FRF and identification
 - For the ideal normalized 2nd-order model, the pointwise ωₙ and ζ estimates should be
   the **same at every frequency** you click. That's a good on-camera check.
+  *(checks/check_pointwiseEstimate.m, tested at 3, 10 and 25 rad/s)*
 - At the −90° phase crossing: ω = ωₙ and ζ = 1/(2M).
 - The pointwise formulas do not apply to the motor (it has an integrator) or the RC
   filter (first order), and the GUI says so.
+- `likelyOrder` is only a hypothesis from the high-frequency slope and end phase. The motor has an integrator (pole at 0), so its phase starts at -90° instead of 0°. The low-pass rules of thumb don't fit it cleanly. *(math/likelyOrder.m, the .reason text; checks/check_likelyOrder.m)*
 
 ### Sensor vs physics (outline §9 asks for one of each)
 - Changes the real motion: friction ON/OFF, or c₀.
