@@ -1,0 +1,78 @@
+# Demo video notes (5 minutes)
+
+A running list of things worth saying in the video. **Add to it as you go.** When you
+finish a function or find something surprising, add a line under "Talking points" with
+where the evidence is. Before recording, trim this down to the outline below.
+
+## Suggested outline (about 5:00)
+
+| Time | Segment | Show |
+|---|---|---|
+| 0:00–0:30 | What OSCAR is, what the twin does | GUI overview, animation |
+| 0:30–1:30 | Model: FBD → equations → states → ode45 | `math/cartDisengagedDeriv.m`, free response vs Lab 1 overlay |
+| 1:30–2:15 | Under / critical / over-damped, friction ON vs OFF | preset buttons, friction checkbox |
+| 2:15–3:15 | FRF, poles, likely order, click a point → ζ, ωₙ | FRF panel, readout |
+| 3:15–4:00 | Accelerometer and RC filter: what the sensor "sees" vs true motion | acceleration panel |
+| 4:00–4:45 | Validation: comparison table, honest disagreements | model comparison table |
+| 4:45–5:00 | Limitations and how AI was used | |
+
+The outline (§10.5) says the demo must: run each subsystem, show the complete twin,
+**explain a selected FRF point**, and answer questions about the governing equations.
+
+## Talking points
+
+### Model and integration
+- States are x₁ = x (displacement) and x₂ = ẋ (velocity). Each math function returns
+  [ẋ; ẍ] and `ode45` integrates it (`framework/runTwin.m`). The true acceleration
+  plotted is our own derivative function evaluated at each time step.
+- Each subsystem runs on its own ("Simulate:" menu: cart, motor, accelerometer and RC
+  filter), as the outline requires before they're assembled.
+
+### Lab 1 (disengaged, free response)
+- Run D1 (1.2 kg added, medium springs, 40.9 mm release): ζ = 0.122, ωₙ = 23.4 rad/s,
+  k₀ = 702 N/m, c₀ = 7.32 N·s/m. These are the GUI defaults. *(Lab 1 report, Table 1)*
+- Run D2, same setup but a smaller 21.8 mm release: apparent ζ = 0.171. Damping that
+  depends on amplitude is the signature of **dry (Coulomb) friction**. A pure viscous
+  model would give the same ζ. *(Lab 1 report)*
+- The cart came to rest anywhere from −2.8 mm to +10.4 mm instead of 0. That also points
+  to dry friction: a viscous model always returns to zero. *(Lab 1 report)*
+- The transcribed D1 peaks (`data/lab1_D1_peaks.csv`) give ζ ≈ 0.117, ωₙ ≈ 23.9 when
+  run through a reference log decrement. That's close to the report, and the small
+  difference comes from which peaks are used.
+
+### Lab 2 (engaged)
+- Physical step: friction stopped the cart before it completed one oscillation, so PO
+  and T_d could not be measured. The engaged ζ and ωₙ are **"not reliably
+  identifiable"**, which is a legitimate result per the outline. *(Lab 2 report, Exp. B)*
+- The physical sine sweep showed stick-slip (the cart advanced in steps and stuck), so
+  there is no steady-state FRF from hardware. *(Lab 2 report, Part C)*
+- Lab 2 data is PWM-to-displacement (X/U). That is not X/F or X/Y_m, so the GUI only
+  compares the normalized shape.
+
+### Motor
+- A first-order speed model plus angle integration is **not a position servo**: a
+  constant command makes y_m ramp forever. Show "Drive y_m from DC motor model" with a
+  step. The motor drive is idealized, with no cable-load feedback, so it is not a
+  quantitative PWM-to-cart prediction.
+
+### FRF and identification
+- For the ideal normalized 2nd-order model, the pointwise ωₙ and ζ estimates should be
+  the **same at every frequency** you click. That's a good on-camera check.
+- At the −90° phase crossing: ω = ωₙ and ζ = 1/(2M).
+- The pointwise formulas do not apply to the motor (it has an integrator) or the RC
+  filter (first order), and the GUI says so.
+
+### Sensor vs physics (outline §9 asks for one of each)
+- Changes the real motion: friction ON/OFF, or c₀.
+- Changes only the reported acceleration: accelerometer ωₐ/ζₐ, or the RC filter R and C.
+- RC trade-off: a lower f_c removes more noise but adds more phase lag.
+
+### Parameters we did not measure
+- k_c, the motor constants, the accelerometer and the RC values are **assumed** and are
+  marked that way in the GUI. Say so if asked.
+
+### How we used AI
+- Claude wrote the GUI, the simulation runner and the checks. The team wrote the
+  equations in `math/`. Each check compares against a hand calculation.
+- Verified by hand: one time simulation and one FRF point (outline §12). *(TODO: record
+  the numbers here once done)*
