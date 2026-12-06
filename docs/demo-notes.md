@@ -74,5 +74,9 @@ The outline (§10.5) says the demo must: run each subsystem, show the complete t
 ### How we used AI
 - Claude wrote the GUI, the simulation runner and the checks. The team wrote the
   equations in `math/`. Each check compares against a hand calculation.
-- Verified by hand: one time simulation and one FRF point (outline §12). *(TODO: record
-  the numbers here once done)*
+- Verified by hand: one time simulation and one FRF point (outline §12).
+  - Time domain (done): D1 defaults, friction OFF, released from 40.9 mm. By hand,
+    ω_d = 23.40·√(1−0.122²) = 23.23 rad/s, so T_d = 2π/23.23 = 0.2705 s. The ode45 free
+    response, put back through `logDecrement`, gives T_d = 0.2705 s, ζ = 0.123,
+    ωₙ = 23.41 rad/s. That matches the parameters (ζ = 0.122, ωₙ = 23.40).
+  - FRF point: *(TODO once `tfCart` and `evalFRF` are written)*
