@@ -16,6 +16,20 @@ function out = naturalParams(p)
 %
 %   Check:   checks/check_naturalParams.m   (run with: runChecks naturalParams)
 
-% TODO(team): delete the next line and write the four equations.
-notImplemented(mfilename);
+% Damping used in the model: the dashpot-like losses c0, plus the
+% averaged (equivalent viscous) friction cf when friction is switched on.
+c = p.c0;
+if p.frictionOn
+    c = p.c0 + p.cf;
+end
+
+% Disengaged: only the OSCAR springs k0 hold the cart.
+out.wn0   = sqrt(p.k0 / p.m);
+out.zeta0 = c / (2*sqrt(p.m * p.k0));
+
+% Engaged: the taut cable adds a second spring kc in parallel, so the
+% total stiffness is k0 + kc. The mass and damping are the same.
+kTotal    = p.k0 + p.kc;
+out.wn1   = sqrt(kTotal / p.m);
+out.zeta1 = c / (2*sqrt(p.m * kTotal));
 end

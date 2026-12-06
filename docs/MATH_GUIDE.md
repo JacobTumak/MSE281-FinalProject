@@ -27,7 +27,7 @@ in a function makes its part of the app work.
 
 | Person | Checkpoint | Functions |
 |---|---|---|
-| A | 1: Unpowered OSCAR | `naturalParams`, `cartDisengagedDeriv`, `logDecrement` |
+| A (Bryson) | 1: Unpowered OSCAR | `naturalParams`, `cartDisengagedDeriv`, `logDecrement` |
 | B | 2: Engaged OSCAR | `cartEngagedDeriv`, `motorDeriv`, `stepMetrics` |
 | C | 3: FRF and identification | `tfCart`, `tfMotor`, `evalFRF`, `pointwiseEstimate`, `likelyOrder` |
 | D | 4: Friction and sensors | `frictionForce`, `accelerometerDeriv`, `rcFilterDeriv`, `tfAccelerometer`, `tfRCFilter` |
