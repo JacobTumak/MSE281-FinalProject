@@ -7,6 +7,9 @@ function [num, den] = tfMotor(p)
 %
 %   Check:   checks/check_tfMotor.m
 
-% TODO(team): delete the next line and return num/den.
-notImplemented(mfilename);
+% Motor speed (first order) -> angle (integrator) -> cable displacement
+%   Ym(s)/U(s) = rM*Km / ( s*(tauM*s + 1) )
+num = p.rM * p.Km;
+den = [p.tauM, 1, 0];     % tauM*s^2 + s, so there is a pole at s = 0
+
 end
