@@ -55,6 +55,7 @@ framework/           GUI helpers, simulation runner, data import (no physics)
 tests/               matlab.unittest wrappers used by CI
 data/                lab data (CSV) with provenance
 docs/                design, math guide, demo notes
+analysis/            one-off scripts that make report/video figures from math/ + data/ (not used by the GUI)
 ```
 
 ### Math functions (the team's work)
