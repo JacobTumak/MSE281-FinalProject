@@ -14,6 +14,15 @@ function ds = accelerometerDeriv(t, s, p, a)
 %
 %   Check:   checks/check_accelerometerDeriv.m
 
-% TODO(team): delete the next line and write the sensor equations.
-notImplemented(mfilename);
+z  = s(1);     % proof-mass displacement relative to the cart [m]
+zd = s(2);     % proof-mass velocity relative to the cart     [m/s]
+
+% Sensor equation, solved for z'':
+%   z'' = -2*za*wa*z' - wa^2*z - x''(t)
+% The proof mass is a tiny mass-spring-damper inside the sensor; the cart's
+% acceleration x'' pushes it the opposite way (that is the -x'' term).
+zdd = -2*p.za*p.wa*zd - p.wa^2*z - a(t);
+
+% Same two-state idea as the cart: [z'; z''].
+ds = [zd; zdd];
 end

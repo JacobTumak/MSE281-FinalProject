@@ -12,6 +12,9 @@ function dvf = rcFilterDeriv(t, vf, p, vin)
 %
 %   Check:   checks/check_rcFilterDeriv.m
 
-% TODO(team): delete the next line and write the filter equation.
-notImplemented(mfilename);
+% RC low-pass filter: R*C*vf' + vf = vin(t), solved for vf':
+%   vf' = (vin(t) - vf) / (R*C)
+% The output vf "chases" the input: the bigger the gap, the faster it moves.
+% R*C is the time constant tau [s].
+dvf = (vin(t) - vf) / (p.R * p.C);
 end
