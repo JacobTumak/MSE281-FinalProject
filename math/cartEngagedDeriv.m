@@ -16,6 +16,14 @@ function ds = cartEngagedDeriv(t, s, p, ym)
 %
 %   Check:   checks/check_cartEngagedDeriv.m
 
-% TODO(team): delete the next line and write the state equations.
-notImplemented(mfilename);
+x = s(1);                       % cart displacement [m]
+v = s(2);                       % cart velocity [m/s]
+
+Ff = frictionForce(v, p);       % friction force opposing motion [N] (0 if friction off)
+
+% Solve the equation of motion for the acceleration:
+%   x'' = ( kc*ym - c0*x' - (k0+kc)*x - Ff ) / m
+a = (p.kc*ym(t) - p.c0*v - (p.k0 + p.kc)*x - Ff) / p.m;
+
+ds = [v; a];                    % column vector [x'; x'']
 end
