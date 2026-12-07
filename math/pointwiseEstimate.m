@@ -18,6 +18,10 @@ function out = pointwiseEstimate(w, H)
 % Magnitude and phase of the selected point
 M   = abs(H);
 phi = angle(H);
+if M == 0
+    error('pointwiseEstimate:zeroM', 'M cannot be 0.');
+end
+
 
 % Helper terms from the handout (section 7.3)
 a = cos(phi) / M;
