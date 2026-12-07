@@ -17,6 +17,10 @@ function ds = motorDeriv(t, s, p, u)
 %
 %   Check:   checks/check_motorDeriv.m
 
-% TODO(team): delete the next line and write the two equations.
-notImplemented(mfilename);
+omega = s(2);                                   % motor speed [rad/s]
+
+dtheta = omega;                                 % angle is the integral of speed
+domega = (p.Km*u(t) - omega) / p.tauM;          % first-order speed dynamics
+
+ds = [dtheta; domega];                          % column vector
 end
