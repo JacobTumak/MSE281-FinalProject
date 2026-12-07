@@ -16,6 +16,32 @@ function out = likelyOrder(w, H)
 %
 %   Check:   checks/check_likelyOrder.m
 
-% TODO(team): delete the next line and implement your rule.
-notImplemented(mfilename);
+w = w(:);  H = H(:);
+if any(abs(H) == 0)
+    error('likelyOrder:zeroH', 'H cannot be 0 at any frequency.');
+end
+
+
+% Magnitude in dB and unwrapped phase in degrees
+magDB = 20*log10(abs(H));
+phase = unwrap(angle(H)) * 180/pi;
+
+% High-frequency slope: straight-line fit of dB vs log10(w) over the top third of points
+n   = numel(w);
+k   = max(2, ceil(n/3));
+idx = (n-k+1):n;
+pf  = polyfit(log10(w(idx)), magDB(idx), 1);
+
+out.slope    = pf(1);          % dB/decade
+out.phaseEnd = phase(end);     % deg at the highest frequency
+
+% Rules of thumb: slope ~ -20*n dB/decade, phase -> -90*n deg
+nSlope = max(1, round(-out.slope/20));
+nPhase = max(1, round(-out.phaseEnd/90));
+out.order = round((nSlope + nPhase)/2);
+
+out.reason = sprintf(['Slope %.0f dB/dec suggests order %d, phase %.0f deg suggests order %d. ' ...
+    'Hypothesis only: zeros, integrators, friction and limited bandwidth also change phase.'], ...
+    out.slope, nSlope, out.phaseEnd, nPhase);
+
 end

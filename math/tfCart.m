@@ -12,6 +12,20 @@ function [num, den] = tfCart(p, inputType)
 %
 %   Check:   checks/check_tfCart.m
 
-% TODO(team): delete the next line and return num/den for both cases.
-notImplemented(mfilename);
+% Damping: add friction's equivalent viscous term only if friction is ON
+c = p.c0;
+if p.frictionOn
+    c = p.c0 + p.cf;
+end
+
+switch lower(inputType)
+    case 'force'    % X(s)/F(s), motor/cable disengaged
+        num = 1;
+        den = [p.m, c, p.k0];
+    case 'motor'    % X(s)/Ym(s), engaged
+        num = p.kc;
+        den = [p.m, c, p.k0 + p.kc];
+    otherwise
+        error('tfCart:badInput', 'inputType must be ''force'' or ''motor''.');
+end
 end
