@@ -17,6 +17,10 @@ function out = likelyOrder(w, H)
 %   Check:   checks/check_likelyOrder.m
 
 w = w(:);  H = H(:);
+if any(abs(H) == 0)
+    error('likelyOrder:zeroH', 'H cannot be 0 at any frequency.');
+end
+
 
 % Magnitude in dB and unwrapped phase in degrees
 magDB = 20*log10(abs(H));
