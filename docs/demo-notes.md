@@ -43,6 +43,17 @@ The outline (§10.5) says the demo must: run each subsystem, show the complete t
 - Overlay of D1/D2 peaks on the simulated free response (ζ = 0.122, friction OFF): the
   period matches; D1's real swings are bigger early and the cart stops dead near 0.8 s;
   D2 decays faster than the model. One viscous ζ cannot fit both, which points to dry friction.
+- Adjusting the equivalent viscous damping (outline section 5): from each run's own log
+  decrement, c = 2ζ√(mk₀) gives **c = 7.32 N·s/m for D1** but **c = 10.24 N·s/m for D2**.
+  With its own c, D2 fits much better. So no single viscous c fits both releases: the
+  smaller swing needs more damping, which is dry friction. *(`analysis/lab1_overlay.m`,
+  `analysis/lab1_overlay.png`)*
+  - Caveat: D2's c rests on very little data. The transcribed D2 record has only three
+    turning points (release, one bottom, one top) plus the rest position, so just two
+    half-swings and the less reliable half-cycle estimate. The full trace would firm it up.
+  - Assumption: the simulation starts from the first recorded point (40.9 mm / 21.8 mm)
+    at rest. That is a measured point, matching the release distances in the CSV headers,
+    not an independently known release instant.
 
 ### Lab 2 (engaged)
 - Physical step: friction stopped the cart before it completed one oscillation, so PO
