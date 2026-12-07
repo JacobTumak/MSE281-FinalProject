@@ -80,7 +80,11 @@ The outline (§10.5) says the demo must: run each subsystem, show the complete t
 - Friction model (`math/frictionForce.m`): F_f = c_f·v + F_c·tanh(v/v_ε). The first term is
   the required equivalent-viscous friction; the second is the optional smooth Coulomb
   (dry) friction, where tanh is a smooth sign(v) so ode45 doesn't hit a jump at v = 0.
-  Our Lab 1 runs hint at the size of the extra damping: D2 needed c ≈ 10.2 vs 7.3 for D1.
+  Defaults (`framework/defaultParams.m`): **c_f = 5 N·s/m is an assumed value, not fitted**
+  to our data, and **F_c = 0, so the Coulomb term is off by default** (switching friction ON
+  only adds the viscous c_f). Our Lab 1 runs hint at the real size of the extra damping:
+  D2 needed c ≈ 10.2 vs 7.3 for D1, i.e. about 2.9 N·s/m more at the smaller release, not 5.
+  Say this if asked why the numbers differ.
 
 ### Parameters we did not measure
 - k_c, the motor constants, the accelerometer and the RC values are **assumed** and are
