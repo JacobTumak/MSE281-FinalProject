@@ -14,6 +14,19 @@ function Ff = frictionForce(v, p)
 %
 %   Check:   checks/check_frictionForce.m
 
-% TODO(team): delete the next line and write the friction law.
-notImplemented(mfilename);
+% Friction switched off: no force, same size as v.
+if ~p.frictionOn
+    Ff = zeros(size(v));
+    return
+end
+
+% Friction switched on: two parts, both pointing against the motion.
+%   cf*v              equivalent viscous friction (the required model):
+%                     grows with speed, like an extra damper.
+%   Fc*tanh(v/vEps)   smooth Coulomb (dry) friction (optional extension):
+%                     about +Fc when moving right, -Fc when moving left.
+%                     tanh is a smooth version of sign(v), so ode45 does not
+%                     have to deal with a sudden jump at v = 0.
+% The .* and ./ work element by element, so v can be a whole vector.
+Ff = p.cf .* v + p.Fc .* tanh(v ./ p.vEps);
 end

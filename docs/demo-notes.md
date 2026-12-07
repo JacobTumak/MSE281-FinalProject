@@ -72,6 +72,15 @@ The outline (§10.5) says the demo must: run each subsystem, show the complete t
 - Changes the real motion: friction ON/OFF, or c₀.
 - Changes only the reported acceleration: accelerometer ωₐ/ζₐ, or the RC filter R and C.
 - RC trade-off: a lower f_c removes more noise but adds more phase lag.
+- With the default (assumed) values: the RC filter has f_c = 1/(2πRC) = 15.9 Hz, so at
+  5 Hz (inside OSCAR's range) it already passes only 95.4% of the amplitude with 17.4° of
+  lag. The accelerometer model (ωₐ = 800 rad/s = 127 Hz) is flat there (|H| = 1.000), so
+  in this range the filter, not the sensor, is what distorts the reported signal.
+  *(`math/tfRCFilter.m`, `math/tfAccelerometer.m`)*
+- Friction model (`math/frictionForce.m`): F_f = c_f·v + F_c·tanh(v/v_ε). The first term is
+  the required equivalent-viscous friction; the second is the optional smooth Coulomb
+  (dry) friction, where tanh is a smooth sign(v) so ode45 doesn't hit a jump at v = 0.
+  Our Lab 1 runs hint at the size of the extra damping: D2 needed c ≈ 10.2 vs 7.3 for D1.
 
 ### Parameters we did not measure
 - k_c, the motor constants, the accelerometer and the RC values are **assumed** and are

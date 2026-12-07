@@ -5,6 +5,9 @@ function [num, den] = tfRCFilter(p)
 %
 %   Check:   checks/check_tfRCFilter.m
 
-% TODO(team): delete the next line and return num/den.
-notImplemented(mfilename);
+% Laplace transform with zero initial conditions:
+%   R*C*s*Vf(s) + Vf(s) = Vin(s)   ->   Vf(s)/Vin(s) = 1 / (R*C*s + 1)
+% One pole at s = -1/(R*C): a first-order low-pass with cutoff wc = 1/(R*C).
+num = 1;
+den = [p.R*p.C, 1];
 end
