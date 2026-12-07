@@ -30,6 +30,10 @@ app.inputTypes = {'free', 'step', 'sine'};
 fig = figure('Name', 'OSCAR Digital Twin - MSE 281', 'NumberTitle', 'off', ...
     'MenuBar', 'none', 'ToolBar', 'none', 'Color', [0.94 0.95 0.97], ...
     'Units', 'pixels', 'Position', [20 20 1560 900], varargin{:});
+% Always draw the app in MATLAB's light theme. In dark mode MATLAB recolours
+% text and axes, but our panels set light backgrounds, so labels came out as
+% faint grey on white and the plots turned black. (theme() needs R2025a+.)
+try, theme(fig, 'light'); catch, end
 app.h = buildLayout(fig, app);
 setappdata(fig, 'app', app);
 setappdata(fig, 'playing', false);
@@ -496,6 +500,7 @@ end
 function refreshPlots(fig)
 app = getappdata(fig, 'app'); h = app.h; res = app.res;
 cla(h.axTime); cla(h.axAcc);
+title(h.axTime, ''); title(h.axAcc, '');   % cla keeps titles: clear a stale 'Motor speed'
 noLegend(h.axTime); noLegend(h.axAcc);
 if isempty(res)
     set(h.stages, 'String', 'Press "Run simulation".');
