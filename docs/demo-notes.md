@@ -53,6 +53,9 @@ The outline (§10.5) says the demo must: run each subsystem, show the complete t
   filter), as the outline requires before they're assembled.
 
 ### Lab 1 (disengaged, free response)
+- Every report figure is regenerated from our `math/` functions by `analysis/makeFigures.m`
+  (default parameters, ode45 via `runTwin`). Fig. 2's red markers are the 7 transcribed D1
+  extremes, not a full trace; Fig. 7 uses the ideal normalized X/F prototype.
 - Run D1 (1.2 kg added, medium springs, 40.9 mm release): ζ = 0.122, ωₙ = 23.4 rad/s,
   k₀ = 702 N/m, c₀ = 7.32 N·s/m. These are the GUI defaults. *(Lab 1 report, Table 1)*
 - Run D2, same setup but a smaller 21.8 mm release: apparent ζ = 0.171. Damping that
