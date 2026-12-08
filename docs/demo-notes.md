@@ -16,6 +16,27 @@ where the evidence is. Before recording, trim this down to the outline below.
 | 4:00–4:45 | Validation: comparison table, honest disagreements | model comparison table |
 | 4:45–5:00 | Limitations and how AI was used | |
 
+### One-click scenes for filming
+
+The GUI's **Demo scenes** panel (bottom left) sets up and runs each shot. Pick a scene and
+press **Play scene**; the caption under it is a one-line talking point. Scenes marked
+"vs" run twice and draw the first run in grey, so the before/after is on screen at once.
+Edit or add scenes in `framework/demoScenes.m`.
+
+| Segment | Scene |
+|---|---|
+| Model and Lab 1 overlay | 1 Free response vs Lab 1 (D1) |
+| Damping regimes | 2a / 2b / 2c (watch the s-plane poles move) |
+| Friction | 3 Friction OFF (grey) vs ON |
+| Engaged cart | 4 Engaged: 10 mm step on y_m |
+| Motor | 5 Motor drives y_m: not a servo |
+| FRF point | 6 FRF point at the −90° crossing (then click 2–3 other points) |
+| Sensor vs physics | 7 Slow accelerometer, 8 RC filter (x(t) unchanged, measured signal lags) |
+
+Tips: press **Play animation** after a scene to show the cart moving. Maximize the window
+before recording. Scenes 7 and 8 are the outline's "one parameter that only affects the
+reported acceleration".
+
 The outline (§10.5) says the demo must: run each subsystem, show the complete twin,
 **explain a selected FRF point**, and answer questions about the governing equations.
 
