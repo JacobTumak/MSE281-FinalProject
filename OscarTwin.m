@@ -32,7 +32,9 @@ fig = figure('Name', 'OSCAR Digital Twin - MSE 281', 'NumberTitle', 'off', ...
     'Units', 'pixels', 'Position', [20 20 1560 900], varargin{:});
 % Always draw the app in MATLAB's light theme. In dark mode MATLAB recolours
 % text and axes, but our panels set light backgrounds, so labels came out as
-% faint grey on white and the plots turned black. (theme() needs R2025a+.)
+% faint grey on white and the plots turned black. theme() and the dark figure
+% theme both arrived in R2025a, so on older MATLAB the call fails, the catch
+% skips it, and figures are already light there. The Color set above is kept.
 try, theme(fig, 'light'); catch, end
 app.h = buildLayout(fig, app);
 setappdata(fig, 'app', app);
