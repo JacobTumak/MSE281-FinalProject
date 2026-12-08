@@ -128,13 +128,22 @@ for k = 1:numel(wsel)
     e = pointwiseEstimate(wsel(k), evalFRF(nf, df, wsel(k)) / H0);
     wnE(k) = e.wnEst; zE(k) = e.zetaEst;
 end
-[ax, h1, h2] = plotyy(wsel, wnE, wsel, zE);
-set(h1, 'LineWidth', 1.4, 'Marker', 'o', 'MarkerSize', 3); set(h2, 'LineWidth', 1.4, 'Marker', 's', 'MarkerSize', 3);
-set(ax(1), 'YLim', [0 30]); set(ax(2), 'YLim', [0 0.5]);
-legend([h1 h2], {sprintf('\\omega_{n,est} (exact: %.2f rad/s)', n.wn0), sprintf('\\zeta_{est} (exact: %.3f)', n.zeta0)}, 'Location', 'east', 'FontSize', 8);
-ylabel(ax(1), '\omega_{n,est} (rad/s)'); ylabel(ax(2), '\zeta_{est}');
-xlabel('selected \omega (rad/s)'); grid(ax(1), 'on'); set(ax, 'FontSize', 9);
-set(ax, 'Position', [0.10 0.17 0.78 0.76]);
+legTxt = {sprintf('\\omega_{n,est} (exact: %.2f rad/s)', n.wn0), sprintf('\\zeta_{est} (exact: %.3f)', n.zeta0)};
+if exist('yyaxis')   % MATLAB: plotyy's twin axes upset the R2026a renderer
+    yyaxis left;  h1 = plot(wsel, wnE, '-o', 'LineWidth', 1.4, 'MarkerSize', 3);
+    ylim([0 30]); ylabel('\omega_{n,est} (rad/s)');
+    yyaxis right; h2 = plot(wsel, zE, '-s', 'LineWidth', 1.4, 'MarkerSize', 3);
+    ylim([0 0.5]); ylabel('\zeta_{est}');
+    xlabel('selected \omega (rad/s)'); grid on; set(gca, 'FontSize', 9);
+else                 % GNU Octave has no yyaxis
+    [ax, h1, h2] = plotyy(wsel, wnE, wsel, zE);
+    set(h1, 'LineWidth', 1.4, 'Marker', 'o', 'MarkerSize', 3); set(h2, 'LineWidth', 1.4, 'Marker', 's', 'MarkerSize', 3);
+    set(ax(1), 'YLim', [0 30]); set(ax(2), 'YLim', [0 0.5]);
+    ylabel(ax(1), '\omega_{n,est} (rad/s)'); ylabel(ax(2), '\zeta_{est}');
+    xlabel('selected \omega (rad/s)'); grid(ax(1), 'on'); set(ax, 'FontSize', 9);
+    set(ax, 'Position', [0.10 0.17 0.78 0.76]);
+end
+legend([h1 h2], legTxt, 'Location', 'east', 'FontSize', 8);
 save1(f, outDir, 'fig6_pointwise.png');
 
 % ---- Figure 8: true, sensor and filtered acceleration --------------------------
