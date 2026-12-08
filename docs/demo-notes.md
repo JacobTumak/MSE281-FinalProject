@@ -60,6 +60,10 @@ The outline (§10.5) says the demo must: run each subsystem, show the complete t
   model would give the same ζ. *(Lab 1 report)*
 - The cart came to rest anywhere from −2.8 mm to +10.4 mm instead of 0. That also points
   to dry friction: a viscous model always returns to zero. *(Lab 1 report)*
+- **Limitation:** our Coulomb term `Fc*tanh(v/vEps)` (`math/frictionForce.m`) has no
+  stiction, so the simulation always settles at x = 0. With Fc = 0.5 N from 40.9 mm it
+  settles at 0.00 mm, while the real cart stopped between −2.8 and +10.4 mm. It does
+  reproduce the near-constant loss per swing. *(Demo scene 3; report §4.1 and §5.2)*
 - `logDecrement` uses the same method as our Lab 1 report: peak-to-peak heights of
   half-swings, so the resting offset cancels. On the transcribed peaks it reproduces the
   report exactly: D1 δ = 0.772, ζ = 0.122, T_d = 0.271 s; D2 δ = 1.09, ζ = 0.171 (D2 has
