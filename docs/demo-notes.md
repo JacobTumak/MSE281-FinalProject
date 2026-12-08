@@ -33,6 +33,9 @@ Edit or add scenes in `framework/demoScenes.m`.
 | FRF point | 6 FRF point at the −90° crossing (then click 2–3 other points) |
 | Sensor vs physics | 7 Slow accelerometer, 8 RC filter (x(t) unchanged, measured signal lags) |
 
+Scenes 3, 4 and 5 use **assumed** parameters (Fc, k_c, the motor constants). They show
+how the model behaves, not measurements, so say that if you use them.
+
 Tips: press **Play animation** after a scene to show the cart moving. Maximize the window
 before recording. Scenes 7 and 8 are the outline's "one parameter that only affects the
 reported acceleration".
