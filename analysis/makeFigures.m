@@ -17,6 +17,9 @@ if ~exist(outDir, 'dir'), mkdir(outDir); end
 p  = defaultParams();
 pe = p; pe.engaged = true;
 D1 = loadLabData(fullfile(root, 'data', 'lab1_D1_peaks.csv'));
+D2 = loadLabData(fullfile(root, 'data', 'lab1_D2_peaks.csv'));
+n0 = naturalParams(p);
+cCrit = p.c0 / n0.zeta0;        % zeta = c/(2 sqrt(mk)) is linear in c, so zeta = 1 at c0/zeta0
 blue = [0 0.30 0.80]; orange = [0.85 0.35 0]; purple = [0.50 0 0.60];
 grey = [0.45 0.45 0.45]; red = [0.85 0.10 0.10];
 
@@ -24,13 +27,14 @@ fig1_schematic(p, outDir);
 
 % ---- Figure 2: damping regimes with the measured D1 extremes ----------------
 f = newFig(6.5, 3.2); hold on;
-cs = [p.c0, 2*sqrt(p.m*p.k0), 4*sqrt(p.m*p.k0)];
+cs = [p.c0, cCrit, 2*cCrit];
 cols = {blue, orange, purple}; names = {};
 for k = 1:3
     q = p; q.c0 = cs(k);
-    r = runTwin(q, freeIn(0.0409, 1.5), 'cart');
+    r = runTwin(q, freeIn(D1.x(1), 1.5), 'cart');
     plot(r.t, 1000*r.sig.x, 'Color', cols{k}, 'LineWidth', 1.4);
-    names{end+1} = sprintf('c = %.1f N s/m (\\zeta = %.2g)', cs(k), cs(k)/(2*sqrt(p.m*p.k0))); %#ok<AGROW>
+    nk = naturalParams(q);
+    names{end+1} = sprintf('c = %.1f N s/m (\\zeta = %.2g)', cs(k), nk.zeta0); %#ok<AGROW>
 end
 plot(D1.t - D1.t(1), 1000*D1.x, 'o', 'Color', red, 'MarkerFaceColor', red, 'MarkerSize', 5);
 names{end+1} = 'Lab 1 run D1 (measured extremes)';
@@ -39,7 +43,8 @@ save1(f, outDir, 'fig1_free_regimes.png');
 
 % ---- Figure 3: friction, D1 and D2 release amplitudes -----------------------
 f = newFig(6.5, 3.0);
-x0s = [0.0409 0.0218]; tags = {'(a) 40.9 mm release (D1)', '(b) 21.8 mm release (D2)'};
+x0s = [D1.x(1) D2.x(1)];         % release amplitudes of runs D1 and D2 [m]
+tags = {sprintf('(a) %.1f mm release (D1)', 1000*x0s(1)), sprintf('(b) %.1f mm release (D2)', 1000*x0s(2))};
 for k = 1:2
     subplot(1, 2, k); hold on;
     r = runTwin(p, freeIn(x0s(k), 1.5), 'cart');
@@ -115,10 +120,12 @@ save1(f, outDir, 'fig5_frf_poles.png');
 % ---- Figure 7: pointwise estimates on the ideal prototype ----------------------
 f = newFig(6.5, 3.0);
 n = naturalParams(p);
+% Ideal normalized prototype from the team's functions: X/F divided by its DC gain
+% is exactly 1/(1 - r^2 + j 2 zeta r) for this second-order cart.
+[nf, df] = tfCart(p, 'force'); H0 = nf(end)/df(end);
 wsel = linspace(0.2, 3, 60) * n.wn0; [wnE, zE] = deal(zeros(size(wsel)));
 for k = 1:numel(wsel)
-    r_ = wsel(k)/n.wn0;
-    e = pointwiseEstimate(wsel(k), 1/(1 - r_^2 + 2j*n.zeta0*r_));
+    e = pointwiseEstimate(wsel(k), evalFRF(nf, df, wsel(k)) / H0);
     wnE(k) = e.wnEst; zE(k) = e.zetaEst;
 end
 [ax, h1, h2] = plotyy(wsel, wnE, wsel, zE);
