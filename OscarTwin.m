@@ -20,6 +20,7 @@ app = struct();
 app.p = defaultParams();
 app.spec = paramSpec();
 app.res = [];
+app.prevRes = [];          % last run, drawn in grey when 'Keep previous run' is on
 app.lab = struct('free', [], 'step', [], 'sweep', []);
 app.selW = [];
 app.frf = [];
@@ -47,6 +48,13 @@ updateInputControls(fig);
 refreshParamTable(fig);
 refreshFRF(fig);
 refreshComparison(fig);
+fitColumns(fig);
+try
+    set(fig, 'SizeChangedFcn', @(s, e) fitColumns(fig));
+catch
+    set(fig, 'ResizeFcn', @(s, e) fitColumns(fig));       % older Octave
+end
+setappdata(fig, 'playScene', @(k) applyScene(fig, k));    % for scripts and tests
 if nargout == 0, clear fig; end
 end
 
@@ -114,33 +122,41 @@ h.over  = btn(0.75, 0.23, 14.3, 'Over (2)',     @(s, e) onPreset(fig, 2), [0.95 
 set([h.under h.crit h.over], 'FontWeight', 'normal');
 
 % ---------- Parameters ----------------------------------------------------
-pPar = P('Subsystems and parameters (edit Value)', [0.005 0.245 0.25 0.335]);
+pPar = P('Subsystems and parameters (edit Value)', [0.005 0.265 0.25 0.315]);
 h.params = uitable('Parent', pPar, 'Units', 'normalized', 'Position', [0.01 0.01 0.98 0.98], ...
     'ColumnName', {'Parameter', 'Value', 'Units', 'Source'}, ...
-    'ColumnEditable', [false true false false], ...
-    'ColumnWidth', {150, 60, 70, 95}, 'RowName', [], ...
+    'ColumnEditable', [false true false false], 'RowName', [], ...
     'CellEditCallback', @(s, e) onParamEdit(fig, e));
 
 % ---------- Lab data -------------------------------------------------------
-pLab = P('Lab data (import / export)', [0.005 0.105 0.25 0.135]);
+pLab = P('Lab data (import / export)', [0.005 0.15 0.25 0.11]);
 uicontrol(pLab, 'Style', 'pushbutton', 'String', 'Import lab CSV...', 'Units', 'normalized', ...
-    'Position', [0.02 0.62 0.31 0.34], 'Callback', @(s, e) onImport(fig));
+    'Position', [0.02 0.58 0.31 0.38], 'Callback', @(s, e) onImport(fig));
 uicontrol(pLab, 'Style', 'pushbutton', 'String', 'Export results...', 'Units', 'normalized', ...
-    'Position', [0.35 0.62 0.31 0.34], 'Callback', @(s, e) onExport(fig));
+    'Position', [0.35 0.58 0.31 0.38], 'Callback', @(s, e) onExport(fig));
 h.overlay = uicontrol(pLab, 'Style', 'checkbox', 'String', 'Overlay', 'Value', 1, ...
-    'Units', 'normalized', 'Position', [0.69 0.62 0.3 0.34], 'BackgroundColor', bg, ...
+    'Units', 'normalized', 'Position', [0.69 0.58 0.3 0.38], 'BackgroundColor', bg, ...
     'Callback', @(s, e) refreshPlots(fig));
 h.labList = uicontrol(pLab, 'Style', 'text', 'String', 'No lab data loaded.', ...
-    'Units', 'normalized', 'Position', [0.02 0.02 0.96 0.56], ...
+    'Units', 'normalized', 'Position', [0.02 0.02 0.96 0.52], ...
     'HorizontalAlignment', 'left', 'BackgroundColor', bg, 'FontSize', 8);
 
-% ---------- Math status ------------------------------------------------------
-pSt = P('Math status (math/*.m)', [0.005 0.005 0.25 0.095]);
-uicontrol(pSt, 'Style', 'pushbutton', 'String', 'Check math', 'Units', 'normalized', ...
-    'Position', [0.02 0.45 0.3 0.5], 'Callback', @(s, e) onCheckMath(fig));
-h.mathStatus = uicontrol(pSt, 'Style', 'text', 'String', 'Press "Check math" to run runChecks.', ...
-    'Units', 'normalized', 'Position', [0.34 0.05 0.64 0.9], 'HorizontalAlignment', 'left', ...
-    'BackgroundColor', bg, 'FontSize', 8);
+% ---------- Demo scenes and math status ----------------------------------------
+pDemo = P('Demo scenes (for filming) and math status', [0.005 0.005 0.25 0.14]);
+scenes = demoScenes();
+h.sceneSel = uicontrol(pDemo, 'Style', 'popupmenu', 'String', {scenes.name}, 'Units', 'normalized', ...
+    'Position', [0.02 0.72 0.62 0.25], 'BackgroundColor', 'w');
+uicontrol(pDemo, 'Style', 'pushbutton', 'String', 'Play scene', 'Units', 'normalized', ...
+    'Position', [0.66 0.70 0.32 0.28], 'FontWeight', 'bold', 'BackgroundColor', [1 0.85 0.55], ...
+    'Callback', @(s, e) onPlayScene(fig));
+h.keepPrev = uicontrol(pDemo, 'Style', 'checkbox', 'String', 'Keep previous run (grey)', ...
+    'Units', 'normalized', 'Position', [0.02 0.42 0.62 0.25], 'BackgroundColor', bg, ...
+    'TooltipString', 'Draw the last run in grey so a parameter change can be compared');
+uicontrol(pDemo, 'Style', 'pushbutton', 'String', 'Check math', 'Units', 'normalized', ...
+    'Position', [0.66 0.40 0.32 0.28], 'Callback', @(s, e) onCheckMath(fig));
+h.mathStatus = uicontrol(pDemo, 'Style', 'text', 'String', 'Pick a scene and press "Play scene".', ...
+    'Units', 'normalized', 'Position', [0.02 0.01 0.96 0.38], 'HorizontalAlignment', 'left', ...
+    'BackgroundColor', bg, 'FontSize', 8, 'ForegroundColor', [0.15 0.15 0.45]);
 
 % ---------- Animation and digital displays ---------------------------------
 pAn = P('OSCAR system (animation)', [0.26 0.75 0.47 0.245]);
@@ -163,7 +179,7 @@ pA = P('Acceleration signals', [0.63 0.455 0.365 0.29]);
 h.axAcc = axes('Parent', pA, 'Position', [0.12 0.17 0.85 0.75]);
 
 % ---------- Frequency response ----------------------------------------------
-pF = P('Frequency response and s-plane (click a point on |H| or phase)', [0.26 0.185 0.735 0.265]);
+pF = P('Frequency response and s-plane (click a point on |H| or phase)', [0.26 0.215 0.735 0.235]);
 uicontrol(pF, 'Style', 'text', 'String', 'Subsystem:', 'Units', 'normalized', ...
     'Position', [0.01 0.89 0.07 0.09], 'HorizontalAlignment', 'left', 'BackgroundColor', bg);
 h.frfSel = uicontrol(pF, 'Style', 'popupmenu', 'Units', 'normalized', ...
@@ -174,29 +190,29 @@ h.frfSel = uicontrol(pF, 'Style', 'popupmenu', 'Units', 'normalized', ...
 h.normMag = uicontrol(pF, 'Style', 'checkbox', 'String', 'Normalize |H| by DC gain', ...
     'Units', 'normalized', 'Position', [0.40 0.89 0.2 0.1], 'BackgroundColor', bg, ...
     'Callback', @(s, e) refreshFRF(fig));
-h.axMag   = axes('Parent', pF, 'Position', [0.05 0.14 0.27 0.68]);
-h.axPhase = axes('Parent', pF, 'Position', [0.385 0.14 0.27 0.68]);
-h.axPoles = axes('Parent', pF, 'Position', [0.72 0.14 0.26 0.68]);
+h.axMag   = axes('Parent', pF, 'Position', [0.05 0.16 0.27 0.60]);
+h.axPhase = axes('Parent', pF, 'Position', [0.385 0.16 0.27 0.60]);
+h.axPoles = axes('Parent', pF, 'Position', [0.72 0.16 0.26 0.60]);
 
 % ---------- Selected-frequency readout ----------------------------------------
-pR = P('Identification at selected frequency', [0.26 0.005 0.36 0.175]);
+pR = P('Identification at selected frequency', [0.26 0.005 0.36 0.205]);
 uicontrol(pR, 'Style', 'text', 'String', 'w [rad/s]:', 'Units', 'normalized', ...
-    'Position', [0.01 0.72 0.12 0.22], 'HorizontalAlignment', 'left', 'BackgroundColor', bg);
+    'Position', [0.01 0.80 0.12 0.16], 'HorizontalAlignment', 'left', 'BackgroundColor', bg);
 h.selW = uicontrol(pR, 'Style', 'edit', 'String', '', 'Units', 'normalized', ...
-    'Position', [0.13 0.72 0.13 0.24], 'BackgroundColor', 'w', ...
+    'Position', [0.13 0.79 0.15 0.19], 'BackgroundColor', 'w', ...
     'Callback', @(s, e) onSelWEdit(fig));
 h.frfReadout = uicontrol(pR, 'Style', 'text', 'Units', 'normalized', ...
-    'Position', [0.01 0.02 0.98 0.68], 'HorizontalAlignment', 'left', ...
+    'Position', [0.01 0.30 0.98 0.47], 'HorizontalAlignment', 'left', ...
     'FontName', 'FixedWidth', 'FontSize', 9, 'BackgroundColor', bg, 'String', '');
 h.orderNote = uicontrol(pR, 'Style', 'text', 'Units', 'normalized', ...
-    'Position', [0.28 0.72 0.71 0.26], 'HorizontalAlignment', 'left', ...
-    'FontSize', 8, 'BackgroundColor', bg, 'String', '');
+    'Position', [0.01 0.01 0.98 0.28], 'HorizontalAlignment', 'left', ...
+    'FontSize', 8, 'BackgroundColor', bg, 'ForegroundColor', [0.2 0.2 0.2], 'String', '');
 
 % ---------- Model comparison ---------------------------------------------------
-pC = P('Model comparison (wn and zeta)', [0.625 0.005 0.37 0.175]);
+pC = P('Model comparison (wn and zeta)', [0.625 0.005 0.37 0.205]);
 h.compare = uitable('Parent', pC, 'Units', 'normalized', 'Position', [0.005 0.02 0.99 0.96], ...
     'ColumnName', {'Configuration / method', 'wn [rad/s]', 'zeta', 'Evidence / limitations'}, ...
-    'ColumnWidth', {165, 60, 60, 290}, 'RowName', [], 'ColumnEditable', false(1, 4), 'FontSize', 8);
+    'RowName', [], 'ColumnEditable', false(1, 4), 'FontSize', 8);
 end
 
 % =========================================================================
@@ -311,7 +327,11 @@ app = getappdata(fig, 'app'); h = app.h;
 setappdata(fig, 'playing', false);
 app.p = defaultParams();
 app.res = [];
+app.prevRes = [];
+app.selW = [];
 setappdata(fig, 'app', app);
+set(h.keepPrev, 'Value', 0);
+set(h.frfSel, 'Value', 1); set(h.normMag, 'Value', 0);
 set([h.engaged h.motorDrive h.friction], 'Value', 0);
 set(h.target, 'Value', 1); set(h.inputType, 'Value', 1);
 set(h.amp, 'String', '5'); set(h.freq, 'String', '2'); set(h.tStep, 'String', '0.2');
@@ -329,6 +349,11 @@ setappdata(fig, 'playing', false);
 app = getappdata(fig, 'app');
 [in, target] = readInputs(fig);
 set(fig, 'Pointer', 'watch'); drawnow;
+if get(app.h.keepPrev, 'Value') && ~isempty(app.res)
+    app.prevRes = app.res;
+else
+    app.prevRes = [];
+end
 try
     app.res = runTwin(app.p, in, target);
 catch err
@@ -529,6 +554,11 @@ switch res.target
         ylabel(h.axAcc, 'signal');
         note(h.axTime, 'RC filter only: see the right-hand plot');
     otherwise
+        pr = app.prevRes;
+        if ~isempty(pr) && isfield(pr.sig, 'x')
+            plot(h.axTime, pr.t, 1000*pr.sig.x, '-', 'Color', [0.65 0.65 0.65], 'LineWidth', 2.5);
+            tL{end+1} = 'previous run';
+        end
         tL = plotIf(h.axTime, t, s, 'x', 1000, '-', [0 0.3 0.8], 'x simulation (digital twin)', tL);
         if res.p.engaged
             tL = plotIf(h.axTime, t, s, 'ym', 1000, ':', [0.4 0.4 0.4], 'y_m input', tL);
@@ -544,6 +574,13 @@ switch res.target
             end
         end
         ylabel(h.axTime, 'x [mm]');
+        if ~isempty(pr)
+            f = lastSensorField(pr.sig);
+            if ~isempty(f)
+                plot(h.axAcc, pr.t, pr.sig.(f), '-', 'Color', [0.65 0.65 0.65], 'LineWidth', 2.5);
+                aL{end+1} = ['previous run: ' f];
+            end
+        end
         aL = plotIf(h.axAcc, t, s, 'aTrue', 1, '-', [0 0.3 0.8], 'true acceleration', aL);
         aL = plotIf(h.axAcc, t, s, 'aSensor', 1, '-', [0.85 0.35 0], 'accelerometer output', aL);
         aL = plotIf(h.axAcc, t, s, 'aFilt', 1, '-', [0.5 0 0.6], 'filtered output (RC)', aL);
@@ -694,7 +731,7 @@ if f.secondOrderPrototype && isfinite(f.H0) && f.H0 ~= 0
         else
             lines{end+1} = sprintf('1 - a <= 0 at this point: estimate not valid (a = %.4g)', e.a);
         end
-        lines{end+1} = 'Valid only for the ideal normalized 2nd-order prototype (outline 7.3).';
+        lines{end+1} = 'Valid for the ideal normalized 2nd-order prototype only (outline 7.3).';
     catch err
         lines{end+1} = stubMessage(err);
     end
@@ -752,7 +789,7 @@ if ~isempty(f) && f.ok && f.secondOrderPrototype && ~isempty(app.selW)
     w = app.selW;
     rows(3, :) = idRow('Ideal normalized 2nd-order FRF', ...
         @() renameEst(pointwiseEstimate(w, evalFRF(f.num, f.den, w) / f.H0)), ...
-        @(o) sprintf('pointwise at w = %.3g rad/s (%s)', w, f.label));
+        @(o) sprintf('pointwise at w = %.3g rad/s', w));
 end
 
 % 4. Lab 2 PWM-to-displacement FRF
@@ -767,21 +804,21 @@ if ~isempty(app.lab.sweep)
         [~, k] = min(abs(s.w - target));
         Hm = (abs(s.ratio(k)) / abs(s.ratio(i0))) * exp(1j * s.phaseDeg(k) * pi/180);
         rows(4, :) = idRow('Lab 2: PWM-to-displacement FRF', @() renameEst(pointwiseEstimate(s.w(k), Hm)), ...
-            @(o) sprintf('MODEL-DEPENDENT: assumes ideal 2nd order at %.3g Hz; X/U is not X/F', s.f(k)));
+            @(o) sprintf('model-dependent: ideal 2nd order at %.3g Hz; X/U is not X/F', s.f(k)));
     end
 end
 
 % 5. Digital twin parameters
 cfg = 'disengaged'; if app.p.engaged, cfg = 'engaged'; end
 rows(5, :) = idRow(['Digital twin parameters (' cfg ')'], @() twinParams(app.p), ...
-    @(o) 'wn = sqrt(k/m), zeta = c/(2 sqrt(mk)) from the parameter table');
+    @(o) 'sqrt(k/m) and c/(2 sqrt(mk)) from the table');
 
 % 6. Digital twin simulated free response
 rows(6, :) = {'Digital twin: simulated free resp.', '', '', 'run a free response of the cart'};
 res = app.res;
 if ~isempty(res) && strcmp(res.in.type, 'free') && isfield(res.sig, 'x')
     rows(6, :) = idRow('Digital twin: simulated free resp.', @() logDecrement(res.t, res.sig.x), ...
-        @(o) 'log dec on the simulated x(t): should match row 5 when friction is OFF');
+        @(o) 'log dec of simulated x(t); = row 5 if friction OFF');
 end
 set(app.h.compare, 'Data', rows);
 end
@@ -811,4 +848,105 @@ end
 
 function s = stepNote(o)
 s = sprintf('PO = %.1f%%. %s', o.PO, o.note);
+end
+
+% =========================================================================
+%  Demo scenes (framework/demoScenes.m) and layout helpers
+% =========================================================================
+function onPlayScene(fig)
+app = getappdata(fig, 'app');
+applyScene(fig, get(app.h.sceneSel, 'Value'));
+end
+
+function applyScene(fig, k)
+%APPLYSCENE  Reset, set up scene k from demoScenes, and run it.
+scenes = demoScenes();
+sc = scenes(k);
+onReset(fig);
+app = getappdata(fig, 'app'); h = app.h;
+set(h.sceneSel, 'Value', k);
+
+% Configuration and parameters
+app.p.engaged = sc.engaged; app.p.motorDrive = sc.motorDrive; app.p.frictionOn = sc.frictionOn;
+app.p = overrideParams(app.p, sc.p);
+if ~isnan(sc.zeta)
+    % zeta = c/(2 sqrt(m k))  ->  c0 = 2 zeta sqrt(m k), k for this configuration
+    kk = app.p.k0 + app.p.engaged * app.p.kc;
+    app.p.c0 = 2 * sc.zeta * sqrt(app.p.m * kk);
+end
+app.selW = sc.selW;
+setappdata(fig, 'app', app);
+syncToggles(fig);
+
+% Input boxes
+set(h.target, 'Value', find(strcmp(app.targets, sc.target)));
+set(h.inputType, 'Value', find(strcmp(app.inputTypes, sc.input)));
+set(h.amp, 'String', num2str(sc.amp));   set(h.freq, 'String', num2str(sc.freq));
+set(h.tStep, 'String', num2str(sc.tStep)); set(h.x0, 'String', num2str(sc.x0));
+set(h.v0, 'String', num2str(sc.v0));     set(h.tEnd, 'String', num2str(sc.tEnd));
+set(h.frfSel, 'Value', find(strcmp(app.frfKeys, sc.frf)));
+set(h.normMag, 'Value', sc.normMag);
+if ~isempty(sc.selW), set(h.selW, 'String', sprintf('%.4g', sc.selW)); end
+
+set(h.overlay, 'Value', ~isempty(sc.labFree));   % only show lab data when the scene uses it
+if ~isempty(sc.labFree)
+    root = fileparts(mfilename('fullpath'));
+    f = fullfile(root, sc.labFree);
+    if exist(f, 'file'), doImport(fig, f, 'free'); end
+end
+updateInputControls(fig);
+refreshParamTable(fig);
+refreshFRF(fig);
+onRun(fig);
+
+if ~isempty(sc.then)                     % before/after comparison
+    set(h.keepPrev, 'Value', 1);
+    app = getappdata(fig, 'app');
+    app.p = overrideParams(app.p, sc.then);
+    if isempty(sc.selW), app.selW = []; end       % follow the new -90 degree crossing
+    setappdata(fig, 'app', app);
+    syncToggles(fig);
+    refreshParamTable(fig);
+    refreshFRF(fig);
+    onRun(fig);
+end
+set(h.mathStatus, 'String', sc.caption);
+end
+
+function p = overrideParams(p, o)
+if isempty(o), return; end
+f = fieldnames(o);
+for k = 1:numel(f), p.(f{k}) = o.(f{k}); end
+end
+
+function syncToggles(fig)
+%SYNCTOGGLES  Make the checkboxes and animation match app.p.
+app = getappdata(fig, 'app'); h = app.h;
+set(h.engaged, 'Value', app.p.engaged);
+set(h.motorDrive, 'Value', app.p.motorDrive);
+set(h.friction, 'Value', app.p.frictionOn);
+oscarScene('update', h.scene, 0, 0, app.p.engaged);
+end
+
+function f = lastSensorField(sig)
+% The most processed acceleration signal available in a previous run.
+f = '';
+for c = {'aFilt', 'aSensor', 'aTrue'}
+    if isfield(sig, c{1}), f = c{1}; return; end
+end
+end
+
+function fitColumns(fig)
+%FITCOLUMNS  Share each table's width between its columns (any screen size).
+if ~ishandle(fig), return; end
+app = getappdata(fig, 'app');
+if isempty(app), return; end
+fit(app.h.params,  [0.42 0.17 0.17 0.24]);
+fit(app.h.compare, [0.31 0.11 0.11 0.47]);
+end
+
+function fit(tbl, frac)
+pos = getpixelposition(tbl);
+w = max(pos(3) - 24, 100);                     % leave room for the scroll bar
+set(tbl, 'ColumnWidth', num2cell(max(30, floor(w * frac))));
 end

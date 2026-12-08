@@ -61,6 +61,21 @@ classdef GuiSmokeTest < matlab.unittest.TestCase
             press(h.reset);
         end
 
+        function everyDemoScenePlays(tc)
+            play = getappdata(tc.fig, 'playScene');
+            S = demoScenes();
+            for k = 1:numel(S)
+                play(k);
+                app = getappdata(tc.fig, 'app');
+                tc.verifyNotEmpty(app.res, S(k).name);
+                tc.verifyFalse(any(strcmp(app.res.stages(:, 2), 'ERROR')), ...
+                    sprintf('%s: %s', S(k).name, strjoin(app.res.stages(:, 3)', '; ')));
+                if ~isempty(S(k).then)
+                    tc.verifyNotEmpty(app.prevRes, [S(k).name ': no previous run kept']);
+                end
+            end
+        end
+
         function importsLabData(tc)
             root = fileparts(fileparts(mfilename('fullpath')));
             imp = getappdata(tc.fig, 'importFile');
